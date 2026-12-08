@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
 import { ChatJimmyError, chatJimmy, chatJimmyCompletion } from "@/lib/jimmy";
 import type { ChatJimmyAttachment, ChatJimmyOptions } from "@/lib/jimmy";
 import { readJsonRecord } from "@/lib/api";
@@ -9,11 +10,7 @@ const EXA_API_KEY = process.env.EXA_API_KEY || "";
 const EXA_SEARCH_TIMEOUT_MS = 20_000;
 const CHATJIMMY_RETRY_DELAY_MS = 1_500;
 
-// Controlled research tree:
-//   Depth 0: 1 search (original query)        -> 2 follow-ups
-//   Depth 1: 2 searches (follow-ups)          -> 1 follow-up each
-//   Depth 2: 2 searches (deeper follow-ups)   -> no follow-ups
-// Total: 5 searches, ~25-30 sources - fits Llama 8B context comfortably
+// Research tree: 1 + 2 + 2 searches over three depths, ~25-30 sources in total.
 
 const MAX_DEPTH = 3;
 const MAX_SOURCES_FOR_ANSWER = 18;
@@ -88,8 +85,7 @@ async function searchExa(query: string): Promise<SearchExaResponse> {
   }
 }
 
-// Retry once when ChatJimmy is busy or slow, so one hiccup does not end the
-// whole research run.
+// Retry once when ChatJimmy is busy or slow, so one hiccup does not end the run.
 async function withChatJimmyRetry<T>(run: () => Promise<T>): Promise<T> {
   try {
     return await run();
@@ -304,6 +300,8 @@ function streamAnswerText(
 }
 
 export async function POST(req: NextRequest) {
+  const limited = await rateLimit(req, true);
+  if (limited) return limited;
   const parsed = await readJsonRecord(req);
   if (parsed.errorResponse) return parsed.errorResponse;
 

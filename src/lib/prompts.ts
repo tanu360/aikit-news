@@ -63,12 +63,10 @@ Non-negotiable rules:
 - Do not claim you opened, visited, crawled, or inspected a web page unless source content was actually provided.`;
 }
 
-// Marks where the user's custom system prompt starts, so prompt compaction
-// can keep it even when the sources before it have to be trimmed.
+// Marks the start of the user's system prompt so compaction keeps it.
 export const CUSTOM_SYSTEM_PROMPT_MARKER = "\n\nUser custom system prompt.";
 
-// Exa can return a single highlight of several thousand characters, which
-// would crowd every other source out of the model's context.
+// Caps one Exa highlight so it cannot crowd other sources out of the context.
 const MAX_SOURCE_TEXT_CHARS = 800;
 const MAX_SOURCE_HIGHLIGHT_CHARS = 600;
 

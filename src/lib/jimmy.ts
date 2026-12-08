@@ -123,8 +123,7 @@ function compactSystemPrompt(text: string): string {
   }
 
   const sourcesStart = markerIndex + SOURCES_MARKER.length;
-  // The user's custom system prompt is appended after the sources. Keep it
-  // out of the trimmable section so it is never dropped with the sources.
+  // Keep the user's system prompt out of the trimmable sources section.
   const customIndex = text.indexOf(CUSTOM_SYSTEM_PROMPT_MARKER, sourcesStart);
   const sourcesEnd = customIndex === -1 ? text.length : customIndex;
   const suffix =
@@ -144,8 +143,7 @@ function compactSystemPrompt(text: string): string {
     const trimmed = source.trim();
     if (!trimmed) continue;
     const next = `${compacted}${trimmed}\n\n`;
-    // Skip an oversized source but keep trying the smaller ones after it.
-    // Their [n] numbers stay unchanged, so citations still match the UI.
+    // Skip an oversized source but keep the smaller ones; [n] numbers stay unchanged.
     if (next.length > budget) {
       omitted = true;
       continue;

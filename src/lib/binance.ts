@@ -294,9 +294,7 @@ async function fetchBinanceTicker(
     throw new BinanceUnavailableError();
   }
 
-  // Binance answers 400 (code -1121) for an unknown symbol. Any other
-  // failure (429 rate limit, 451 region block, 5xx) is an outage, not a
-  // bad symbol.
+  // Only 400 (code -1121) means an unknown symbol; any other failure is an outage.
   if (response.status === 400) {
     throw new BinanceSymbolError(
       `${symbol} was not found on Binance Spot. Try a pair like BTCUSDT.`

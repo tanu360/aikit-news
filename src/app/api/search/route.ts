@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
 import { readJsonRecord } from "@/lib/api";
 import { normalizeChatToolSettings } from "@/lib/toolSettings";
 import { fetchWithTimeout } from "@/lib/fetchWithTimeout";
@@ -6,6 +7,8 @@ import { fetchWithTimeout } from "@/lib/fetchWithTimeout";
 const EXA_SEARCH_TIMEOUT_MS = 15_000;
 
 export async function POST(req: NextRequest) {
+  const limited = await rateLimit(req, false);
+  if (limited) return limited;
   const tEntry = Date.now();
   const parsed = await readJsonRecord(req);
   if (parsed.errorResponse) return parsed.errorResponse;

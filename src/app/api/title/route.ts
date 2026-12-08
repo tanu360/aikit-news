@@ -1,8 +1,11 @@
 import { NextRequest } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
 import { readJsonRecord } from "@/lib/api";
 import { chatJimmy } from "@/lib/jimmy";
 
 export async function POST(req: NextRequest) {
+  const limited = await rateLimit(req, false);
+  if (limited) return limited;
   const parsed = await readJsonRecord(req);
   if (parsed.errorResponse) return parsed.errorResponse;
 

@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { rateLimit } from "@/lib/rateLimit";
 import {
   ChatJimmyError,
   chatJimmyCompletion,
@@ -420,6 +421,9 @@ export async function POST(req: NextRequest) {
   const mode = body.mode === "router" || body.mode === "answer"
     ? body.mode
     : undefined;
+  // Router calls start a new user message; answer calls belong to that message.
+  const limited = await rateLimit(req, mode !== "answer");
+  if (limited) return limited;
   const topK = readFiniteOptionalNumber(body.topK);
   const systemPrompt =
     typeof body.systemPrompt === "string" ? body.systemPrompt : undefined;

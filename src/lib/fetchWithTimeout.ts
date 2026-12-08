@@ -8,10 +8,7 @@ export class FetchTimeoutError extends Error {
   }
 }
 
-/**
- * fetch() with a hard deadline for the response headers. Throws
- * FetchTimeoutError when the upstream does not answer in time.
- */
+// fetch() with a deadline for the response headers; throws FetchTimeoutError on timeout.
 export async function fetchWithTimeout(
   url: string,
   init: RequestInit,

@@ -10,6 +10,9 @@
     "binding": "ASSETS",
     "directory": ".open-next/assets"
   },
+  "kv_namespaces": [
+    { "binding": "RATE_LIMIT", "id": "ae136c13be674b60a422d187a9d8bb4e" }
+  ],
   "routes": [
     { "pattern": "news.aikit.club", "custom_domain": true }
   ],
