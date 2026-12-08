@@ -51,7 +51,7 @@ Powered by:
 ## ✨ Features
 
 - **ChatJimmy answers** using `llama3.1-8B`
-- **Free shared ChatJimmy config** prefilled for quick demos
+- **OpenAI-compatible ChatJimmy proxy** with the API key kept in a server-side secret
 - **Generation stats footer** with completion tokens, decode time, and TPS
 - **Exa web search** with titles, URLs, highlights, and page text
 - **Inline citation pills** using clean `[1]`, `[2]`, `[3]` markers with source context
@@ -129,13 +129,13 @@ npm run dev:portless
 
 ## 🔐 Environment
 
-AiKit needs an Exa key for search. ChatJimmy is prefilled with the free shared key below.
+AiKit needs an Exa key for search and a ChatJimmy proxy key for answers.
 
 ```env
 EXA_API_KEY=your_exa_api_key_here
 
 CHATJIMMY_API_URL=https://jimmy.aikit.club/v1/chat/completions
-CHATJIMMY_API_KEY=tarun-dummy
+CHATJIMMY_API_KEY=your_chatjimmy_api_key_here
 CHATJIMMY_MODEL=llama3.1-8B
 
 NEXT_PUBLIC_MODEL_NAME=llama3.1-8B
@@ -148,25 +148,21 @@ NEXT_PUBLIC_SITE_URL=https://news.aikit.club
 | ------------------------ | -------- | ----------------------- | -------------------------------------------------- |
 | `EXA_API_KEY`            | Yes      | Server                  | Used by `/api/search` and `/api/deep-research`     |
 | `CHATJIMMY_API_URL`      | Yes      | Server                  | OpenAI-compatible ChatJimmy completion endpoint    |
-| `CHATJIMMY_API_KEY`      | Yes      | Server                  | ChatJimmy API key or shared demo key               |
+| `CHATJIMMY_API_KEY`      | Yes      | Server (secret)         | Key your ChatJimmy proxy expects                   |
 | `CHATJIMMY_MODEL`        | Yes      | Server                  | Model sent to ChatJimmy                            |
 | `NEXT_PUBLIC_MODEL_NAME` | No       | Browser                 | Model label shown in the input UI                  |
 | `NEXT_PUBLIC_SITE_URL`   | No       | Browser/server metadata | Canonical, Open Graph, and Twitter metadata origin |
 
-### ChatJimmy Free Config
+### ChatJimmy Key
 
-Use this exact change if your `.env.local` still has placeholders:
+There is no shared public key. Run your own proxy from [tanu360/chatjimmy-reverse-api](https://github.com/tanu360/chatjimmy-reverse-api), set its `API_KEY` secret, then point AiKit at it:
 
-```diff
--CHATJIMMY_API_URL=your_chatjimmy_api_url_here
--CHATJIMMY_API_KEY=your_chatjimmy_api_key_here
--CHATJIMMY_MODEL=llama3.1-8B
-+CHATJIMMY_API_URL=https://jimmy.aikit.club/v1/chat/completions
-+CHATJIMMY_API_KEY=tarun-dummy
-+CHATJIMMY_MODEL=llama3.1-8B
+```env
+CHATJIMMY_API_URL=https://your-proxy.example.com/v1/chat/completions
+CHATJIMMY_API_KEY=the_same_value_as_the_proxy_API_KEY
 ```
 
-`tarun-dummy` is intentionally shared as a free ChatJimmy key for people trying AiKit News. You can swap it for your own ChatJimmy-compatible endpoint, or run the proxy from [tanu360/chatjimmy-reverse-api](https://github.com/tanu360/chatjimmy-reverse-api).
+A wrong key makes the proxy (or its firewall) answer 401/403, and the chat shows `ChatJimmy rejected the API key`.
 
 ### Get an Exa API Key
 
@@ -339,13 +335,20 @@ This repo includes OpenNext Cloudflare support:
 - `npm run build:cloudflare`
 - `npm run deploy:cloudflare`
 
-Add the same environment variables to your Cloudflare deployment before going live.
+Add the same environment variables to your Cloudflare deployment before going live. Store keys as secrets so they never sit in `wrangler.jsonc` or the repo:
+
+```bash
+npx wrangler secret put CHATJIMMY_API_KEY
+npx wrangler secret put EXA_API_KEY
+```
+
+`npm run deploy:cloudflare` passes `--keep-vars`, so secrets and dashboard vars survive a deploy.
 
 ### Production Checklist
 
 - Set `NEXT_PUBLIC_SITE_URL` to your deployed origin.
 - Keep `EXA_API_KEY` server-only.
-- Rotate the shared ChatJimmy key if you operate your own endpoint.
+- Store `CHATJIMMY_API_KEY` and `EXA_API_KEY` as secrets.
 - Run `npm run lint`.
 - Run `npm run build`.
 
@@ -354,7 +357,7 @@ Add the same environment variables to your Cloudflare deployment before going li
 ## 🔒 Security Notes
 
 - Keep `.env.local` private.
-- `.env.example` is safe to commit because the ChatJimmy key is intentionally public for demos.
+- `.env.example` holds placeholders only; real keys go in `.env.local` or deployment secrets.
 - Never put Exa keys in `NEXT_PUBLIC_` variables.
 - Search and weather are tool-controlled, so the model is prompted not to invent live facts when those tools are disabled.
 - Treat attached files as user-provided context. Do not upload secrets or private files to a public deployment.

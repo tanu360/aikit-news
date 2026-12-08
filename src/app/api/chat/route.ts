@@ -649,8 +649,12 @@ export async function POST(req: NextRequest) {
       });
     }
 
+    const message =
+      error instanceof ChatJimmyError
+        ? error.message
+        : "Failed to connect to chat API";
     return new Response(
-      JSON.stringify({ error: "Failed to connect to chat API" }),
+      JSON.stringify({ error: message }),
       { status: 500, headers: { "Content-Type": "application/json" } }
     );
   }

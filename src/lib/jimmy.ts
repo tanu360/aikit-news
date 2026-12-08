@@ -312,9 +312,13 @@ async function requestChatJimmy(
     const retryable =
       effectiveStatus === 429 ||
       /too many requests|server is busy/i.test(upstreamMessage);
-    const message = retryable
-      ? "ChatJimmy is busy right now. Please try again in a moment."
-      : `ChatJimmy error ${response.status}: ${upstreamMessage}`;
+    // A firewall block returns an HTML page; show a clear key error instead.
+    const authFailed = response.status === 401 || response.status === 403;
+    const message = authFailed
+      ? "ChatJimmy rejected the API key. Check CHATJIMMY_API_KEY."
+      : retryable
+        ? "ChatJimmy is busy right now. Please try again in a moment."
+        : `ChatJimmy error ${response.status}: ${upstreamMessage}`;
 
     throw new ChatJimmyError({
       message,
