@@ -982,3 +982,136 @@ textarea::placeholder {
   border-top: 1px solid var(--color-border-light);
   margin: 1.5em 0;
 }
+
+/* 404 page: only the number is in flow, so it sits at the exact centre; the logo and button hang off it. */
+.nf-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--color-surface-primary);
+  color: var(--color-ink-primary);
+}
+.nf-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-color: var(--color-border-light);
+  -webkit-mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40' shape-rendering='crispEdges'%3E%3Cpath fill='black' d='M0 0h5v1H0zM10 0h5v1h-5zM20 0h5v1h-5zM30 0h5v1h-5zM0 0h1v5H0zM0 10h1v5H0zM0 20h1v5H0zM0 30h1v5H0z'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 90% 70% at 50% 50%, black 30%, transparent 80%);
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40' shape-rendering='crispEdges'%3E%3Cpath fill='black' d='M0 0h5v1H0zM10 0h5v1h-5zM20 0h5v1h-5zM30 0h5v1h-5zM0 0h1v5H0zM0 10h1v5H0zM0 20h1v5H0zM0 30h1v5H0z'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 90% 70% at 50% 50%, black 30%, transparent 80%);
+  -webkit-mask-size: 40px 40px, 100% 100%;
+  mask-size: 40px 40px, 100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.nf-page::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  width: min(620px, 100vw);
+  height: 420px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklch, var(--color-accent) 6%, var(--color-surface-secondary)),
+    transparent
+  );
+}
+.nf-stack {
+  position: relative;
+  animation: nf-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nf-code {
+  margin: 0;
+  font-size: 100px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  background: linear-gradient(
+    180deg,
+    var(--color-ink-primary) 40%,
+    color-mix(in oklch, var(--color-ink-primary) 55%, var(--color-surface-primary)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (min-width: 640px) {
+  .nf-code {
+    font-size: 136px;
+  }
+}
+.nf-logo {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  margin-bottom: 30px;
+  display: flex;
+  transform: translateX(-50%);
+  perspective: 300px;
+}
+.nf-logo svg {
+  animation: nf-turn 5s cubic-bezier(0.45, 0, 0.55, 1) 0.6s infinite;
+}
+.nf-home {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  margin-top: 30px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  background-color: var(--color-accent);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease;
+}
+.nf-home:hover {
+  background-color: var(--color-accent-hover);
+}
+.nf-home:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+@keyframes nf-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes nf-turn {
+  0%,
+  55% {
+    transform: rotateY(0);
+  }
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nf-stack,
+  .nf-logo svg {
+    animation: none;
+  }
+}
